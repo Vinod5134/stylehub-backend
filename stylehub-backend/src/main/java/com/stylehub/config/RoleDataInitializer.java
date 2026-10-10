@@ -1,7 +1,5 @@
 package com.stylehub.config;
 
-import java.time.LocalDateTime;
-
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -9,42 +7,36 @@ import com.stylehub.entity.Role;
 import com.stylehub.enums.RoleType;
 import com.stylehub.repository.RoleRepository;
 
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+
+@Slf4j
 @Component
+@RequiredArgsConstructor
 public class RoleDataInitializer implements CommandLineRunner {
 
     private final RoleRepository roleRepository;
 
-    public RoleDataInitializer(RoleRepository roleRepository) {
-        this.roleRepository = roleRepository;
-    }
-
     @Override
-    public void run(String... args) throws Exception {
+    public void run(String... args) {
 
         if (!roleRepository.existsByRoleName(RoleType.ROLE_ADMIN)) {
-
-            Role adminRole = Role.builder()
+            roleRepository.save(Role.builder()
                     .roleName(RoleType.ROLE_ADMIN)
-                    .description("Administrator Role")
-                    .createdAt(LocalDateTime.now())
-                    .updatedAt(LocalDateTime.now())
-                    .build();
-
-            roleRepository.save(adminRole);
+                    .description("Administrator with full access")
+                    .build());
+            log.info("ROLE_ADMIN created.");
         }
 
         if (!roleRepository.existsByRoleName(RoleType.ROLE_CUSTOMER)) {
-
-            Role customerRole = Role.builder()
+            roleRepository.save(Role.builder()
                     .roleName(RoleType.ROLE_CUSTOMER)
-                    .description("Customer Role")
-                    .createdAt(LocalDateTime.now())
-                    .updatedAt(LocalDateTime.now())
-                    .build();
-
-            roleRepository.save(customerRole);
+                    .description("Customer with standard access")
+                    .build());
+            log.info("ROLE_CUSTOMER created.");
         }
 
-        System.out.println("Default roles initialized successfully.");
+        log.info("Role initialization complete.");
     }
 }

@@ -21,6 +21,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
 @Table(name = "ADDRESSES")
@@ -70,9 +72,11 @@ public class Address {
     @Column(name = "DEFAULT_ADDRESS", nullable = false)
     private Boolean defaultAddress = false;
 
-    @Column(name = "CREATED_AT", nullable = false)
+    @CreationTimestamp
+    @Column(name = "CREATED_AT", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @UpdateTimestamp
     @Column(name = "UPDATED_AT")
     private LocalDateTime updatedAt;
 

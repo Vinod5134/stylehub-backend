@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -32,80 +31,50 @@ public class AddressController {
     private final AddressService addressService;
 
 
-    /**
-     * POST /api/users/me/addresses
-     * Adds a new address for the authenticated user.
-     */
+    // POST /api/users/me/addresses
     @PostMapping
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<AddressResponse> addAddress(
             @AuthenticationPrincipal UserDetails userDetails,
             @RequestBody AddressRequest request) {
 
-        AddressResponse response =
-                addressService.addAddress(userDetails.getUsername(), request);
-
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        return new ResponseEntity<>(
+                addressService.addAddress(userDetails.getUsername(), request),
+                HttpStatus.CREATED);
     }
 
 
-    /**
-     * GET /api/users/me/addresses
-     * Returns all addresses of the authenticated user.
-     */
+    // GET /api/users/me/addresses
     @GetMapping
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<AddressResponse>> getAllAddresses(
             @AuthenticationPrincipal UserDetails userDetails) {
 
-        List<AddressResponse> response =
-                addressService.getAllAddresses(userDetails.getUsername());
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(addressService.getAllAddresses(userDetails.getUsername()));
     }
 
 
-    /**
-     * GET /api/users/me/addresses/{addressId}
-     * Returns a specific address by ID (must belong to the authenticated user).
-     */
+    // GET /api/users/me/addresses/{addressId}
     @GetMapping("/{addressId}")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<AddressResponse> getAddressById(
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable Long addressId) {
 
-        AddressResponse response =
-                addressService.getAddressById(userDetails.getUsername(), addressId);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(addressService.getAddressById(userDetails.getUsername(), addressId));
     }
 
 
-    /**
-     * PUT /api/users/me/addresses/{addressId}
-     * Updates an existing address.
-     */
+    // PUT /api/users/me/addresses/{addressId}
     @PutMapping("/{addressId}")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<AddressResponse> updateAddress(
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable Long addressId,
             @RequestBody AddressRequest request) {
 
-        AddressResponse response =
-                addressService.updateAddress(userDetails.getUsername(), addressId, request);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(addressService.updateAddress(userDetails.getUsername(), addressId, request));
     }
 
 
-    /**
-     * DELETE /api/users/me/addresses/{addressId}
-     * Deletes an address. If it was the default, the next one is auto-promoted.
-     */
+    // DELETE /api/users/me/addresses/{addressId}
     @DeleteMapping("/{addressId}")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Void> deleteAddress(
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable Long addressId) {
@@ -115,20 +84,13 @@ public class AddressController {
     }
 
 
-    /**
-     * PATCH /api/users/me/addresses/{addressId}/set-default
-     * Sets a specific address as the default.
-     */
+    // PATCH /api/users/me/addresses/{addressId}/set-default
     @PatchMapping("/{addressId}/set-default")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<AddressResponse> setDefaultAddress(
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable Long addressId) {
 
-        AddressResponse response =
-                addressService.setDefaultAddress(userDetails.getUsername(), addressId);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(addressService.setDefaultAddress(userDetails.getUsername(), addressId));
     }
 
 }

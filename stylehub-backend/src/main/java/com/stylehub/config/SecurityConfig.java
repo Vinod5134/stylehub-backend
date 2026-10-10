@@ -5,7 +5,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -17,9 +16,11 @@ import com.stylehub.security.CustomUserDetailsService;
 import com.stylehub.security.JwtAuthenticationFilter;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+
+@Slf4j
 @Configuration
-@EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -35,8 +36,8 @@ public class SecurityConfig {
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
 
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
-        provider.setPasswordEncoder(passwordEncoder());
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(passwordEncoder());
+        provider.setUserDetailsService(userDetailsService);
         return provider;
     }
 
@@ -55,14 +56,28 @@ public class SecurityConfig {
             .sessionManagement(session ->
                     session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                    // ── Public Auth endpoints ──────────────────────────────
                     .requestMatchers(
                             "/api/auth/register",
                             "/api/auth/login",
                             "/api/auth/verify-email",
                             "/api/auth/forgot-password",
-                            "/api/auth/reset-password"
+                            "/api/auth/reset-password",
+                            "/api/debug/me"
                     ).permitAll()
-                    .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                    // ── Public Category browsing (no login needed) ─────────
+                    .requestMatchers(
+                            "/api/categories",
+                            "/api/categories/**"
+                    ).permitAll()
+                    // ── Public Product browsing (no login needed) ──────────
+                    .requestMatchers(
+                            "/api/products",
+                            "/api/products/**"
+                    ).permitAll()
+                    // ── Admin-only routes ──────────────────────────────────
+                    .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
+                    // ── Everything else requires authentication ────────────
                     .anyRequest().authenticated()
             )
             .authenticationProvider(authenticationProvider())

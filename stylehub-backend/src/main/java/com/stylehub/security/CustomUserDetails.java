@@ -19,6 +19,8 @@ public class CustomUserDetails implements UserDetails {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
 
+        // Spring Security's hasRole('ADMIN') automatically prepends ROLE_
+        // So we store the raw enum name: ROLE_ADMIN → hasRole('ADMIN') checks for ROLE_ADMIN ✓
         return List.of(new SimpleGrantedAuthority(user.getRole().getRoleName().name()));
     }
 

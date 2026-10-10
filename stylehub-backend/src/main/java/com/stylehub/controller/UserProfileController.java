@@ -1,7 +1,6 @@
 package com.stylehub.controller;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,53 +27,32 @@ public class UserProfileController {
     private final UserService userService;
 
 
-    /**
-     * GET /api/users/me
-     * Returns the profile of the currently authenticated user.
-     */
+    // GET /api/users/me
     @GetMapping("/me")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<UserProfileResponse> getMyProfile(
             @AuthenticationPrincipal UserDetails userDetails) {
 
-        UserProfileResponse response =
-                userService.getMyProfile(userDetails.getUsername());
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(userService.getMyProfile(userDetails.getUsername()));
     }
 
 
-    /**
-     * PUT /api/users/me
-     * Updates firstName, lastName, phoneNumber, gender, dateOfBirth.
-     */
+    // PUT /api/users/me
     @PutMapping("/me")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<UserProfileResponse> updateMyProfile(
             @AuthenticationPrincipal UserDetails userDetails,
             @RequestBody UserProfileRequest request) {
 
-        UserProfileResponse response =
-                userService.updateMyProfile(userDetails.getUsername(), request);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(userService.updateMyProfile(userDetails.getUsername(), request));
     }
 
 
-    /**
-     * PATCH /api/users/me/change-password
-     * Changes the password using the current password for verification.
-     */
+    // PATCH /api/users/me/change-password
     @PatchMapping("/me/change-password")
-    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<MessageResponse> changePassword(
             @AuthenticationPrincipal UserDetails userDetails,
             @RequestBody ChangePasswordRequest request) {
 
-        MessageResponse response =
-                userService.changePassword(userDetails.getUsername(), request);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(userService.changePassword(userDetails.getUsername(), request));
     }
 
 }
